@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Match a secret reference anywhere, not only one that fills a whole `${{ }}`
+          # Match a secret reference anywhere, not only one that is a whole
           # expression: bracket syntax, compound expressions and bare `if:`
           # conditions all read secrets. The leading class keeps file names such
           # as `allowed-workflow-secrets.txt` from matching. A computed key
