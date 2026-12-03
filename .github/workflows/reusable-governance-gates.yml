@@ -46,7 +46,7 @@ jobs:
           disallowed=0
           while IFS= read -r secret_name; do
             [[ -z "${secret_name}" ]] && continue
-            if ! grep -qx "${secret_name}" .github/allowed-workflow-secrets.txt; then
+            if ! grep -Fqix -- "${secret_name}" .github/allowed-workflow-secrets.txt; then
               echo "Disallowed workflow secret reference: ${secret_name}"
               disallowed=1
             fi
