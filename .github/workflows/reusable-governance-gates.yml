@@ -24,8 +24,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          secrets_in_use="$(grep -RhoE '\$\{\{\s*secrets(\.[A-Za-z_][A-Za-z0-9_]*|\['"'"'\"[A-Za-z_][A-Za-z0-9_]*'"'"'\"\])\s*\}\}' .github/workflows \
-            | sed -E "s/.*secrets[.\['\"]([A-Za-z_][A-Za-z0-9_]*).*/\1/" \
+          # Match a secret reference anywhere, not only one that fills a whole `${{ }}`
+          # expression: bracket syntax, compound expressions and bare `if:`
+          # conditions all read secrets. The leading class keeps file names such
+          # as `allowed-workflow-secrets.txt` from matching. A computed key
+          # (a function call inside the brackets) cannot be resolved here and is not detected.
+          secrets_in_use="$(grep -RhoE "(^|[^A-Za-z0-9_-])secrets(\.[A-Za-z_][A-Za-z0-9_]*|\[['\"][A-Za-z_][A-Za-z0-9_]*['\"]\])" .github/workflows \
+            | sed -E "s/.*secrets(\.|\[['\"])([A-Za-z_][A-Za-z0-9_]*).*/\2/" \
             | sort -u || true)"
 
           if [[ -z "${secrets_in_use}" ]]; then
